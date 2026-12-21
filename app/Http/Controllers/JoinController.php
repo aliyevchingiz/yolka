@@ -52,6 +52,8 @@ class JoinController extends Controller
             $photo->placeOnTree();
         }
 
+        $request->session()->put(SnowballController::SESSION_KEY, $photo->id);
+
         if ($request->expectsJson()) {
             return response()->json(['ok' => true]);
         }

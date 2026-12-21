@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Photo;
+use App\Models\Snowball;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
@@ -39,11 +41,21 @@ class TreeController extends Controller
     }
 
     /**
-     * Свежие пожелания гостей для бегущей строки на экране.
+     * Свежие пожелания гостей для бегущей строки и снежки, брошенные после ?after=id.
+     * Без after снежки не отдаются — только id последнего, чтобы экран не проигрывал старые.
      */
-    public function state(): JsonResponse
+    public function state(Request $request): JsonResponse
     {
+        $after = $request->integer('after', -1);
+
         return response()->json([
+            'last_snowball' => (int) Snowball::query()->max('id'),
+            'snowballs' => $after < 0 ? [] : Snowball::query()
+                ->where('id', '>', $after)
+                ->where('created_at', '>=', now()->subSeconds(30))
+                ->orderBy('id')
+                ->limit(30)
+                ->get(['id', 'photo_id']),
             'wishes' => Photo::query()
                 ->where('status', Photo::STATUS_APPROVED)
                 ->whereNotNull('wish')

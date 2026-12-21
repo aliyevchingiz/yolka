@@ -2,14 +2,19 @@
 
 namespace App\Models;
 
+use Database\Factories\PhotoFactory;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['path', 'status', 'size', 'wish', 'slot', 'consented_at', 'ip'])]
 class Photo extends Model
 {
+    /** @use HasFactory<PhotoFactory> */
+    use HasFactory;
+
     public const STATUS_PENDING = 'pending';
 
     public const STATUS_APPROVED = 'approved';

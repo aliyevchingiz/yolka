@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\SnowballController;
 use App\Models\Photo;
+use App\Models\Snowball;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -73,7 +75,7 @@ class YolkaFlowTest extends TestCase
 
         $this->assertSame('Yeni iliniz mübarək!', Photo::firstOrFail()->wish);
         $this->getJson('/tree/feed')->assertJsonPath('0.wish', 'Yeni iliniz mübarək!');
-        $this->getJson('/tree/state')->assertExactJson(['wishes' => ['Yeni iliniz mübarək!']]);
+        $this->getJson('/tree/state')->assertJsonPath('wishes', ['Yeni iliniz mübarək!']);
     }
 
     public function test_long_wish_is_rejected(): void
@@ -87,6 +89,45 @@ class YolkaFlowTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors(['wish']);
 
         $this->assertSame(0, Photo::count());
+    }
+
+    public function test_guest_throws_snowball_from_own_ball_and_screen_receives_it(): void
+    {
+        Storage::fake('public');
+        config(['yolka.auto_approve' => true]);
+        $this->postJson('/join', ['photo' => UploadedFile::fake()->image('a.jpg'), 'consent' => '1'])->assertOk();
+        $photo = Photo::firstOrFail();
+
+        $last = $this->getJson('/tree/state')->assertJsonPath('snowballs', [])->json('last_snowball');
+
+        $this->postJson('/snowball')->assertOk();
+
+        $this->getJson('/tree/state?after='.$last)
+            ->assertJsonCount(1, 'snowballs')
+            ->assertJsonPath('snowballs.0.photo_id', $photo->id);
+    }
+
+    public function test_snowball_requires_own_photo_on_tree(): void
+    {
+        $this->postJson('/snowball')->assertUnprocessable();
+
+        $pending = Photo::factory()->create();
+        $this->withSession([SnowballController::SESSION_KEY => $pending->id])
+            ->postJson('/snowball')
+            ->assertUnprocessable();
+
+        $this->assertSame(0, Snowball::count());
+    }
+
+    public function test_snowballs_are_rate_limited_per_ball(): void
+    {
+        $photo = Photo::factory()->onTree()->create();
+        $this->withSession([SnowballController::SESSION_KEY => $photo->id]);
+
+        $this->postJson('/snowball')->assertOk();
+        $this->postJson('/snowball')->assertTooManyRequests();
+
+        $this->assertSame(1, Snowball::count());
     }
 
     public function test_admin_requires_login(): void

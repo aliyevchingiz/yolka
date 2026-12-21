@@ -35,23 +35,34 @@
     .stickers button[aria-pressed=true]{border-color:#ffd37a;background:#2b3a6b}
     .wish{width:100%;padding:12px 14px;border-radius:12px;border:2px solid #243155;background:#16224a;color:#fff}
     .wish:focus{outline:none;border-color:#ffd37a}
-    .story{margin:18px auto 0;max-width:260px}
-    .story img{width:100%;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);display:block}
-    .story .btn{width:100%;margin-top:10px}
+    /* «Göndərildi» səhifəsi bir ekrana sığır: kiçik story önizləməsi düymələrin yanında */
+    .sent h1{font-size:24px;margin:0 0 4px}
+    .sent p.lead{font-size:14px;margin:0 0 14px}
+    .story{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;border-radius:16px;background:#16224a}
+    .story[hidden]{display:none}
+    .story img{width:72px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.4);flex:none}
+    .story-actions{flex:1;display:flex;flex-direction:column;gap:8px}
+    .story-actions .btn{width:100%;padding:11px 12px;font-size:15px;text-align:center}
+    .sent .again{display:inline-block;margin-top:14px;font-size:15px}
+    .to-tree{display:block;width:100%;margin:0 0 14px;padding:16px;font-size:19px;text-align:center}
 </style>
 @endpush
 @section('content')
 <div class="wrap">
     @if (session('sent') || request('sent'))
-        <div class="done">🎄</div>
-        <h1>Şəkil göndərildi!</h1>
+        <div class="sent">
+        <h1>🎄 Şəkil göndərildi!</h1>
         <p class="lead">Böyük ekrana baxın: {{ config('yolka.auto_approve') ? 'bir neçə saniyəyə' : 'yoxlamadan sonra' }} siz yolkada görünəcəksiniz.</p>
+        <a class="btn to-tree" href="{{ route('tree', [], false) }}">🎄 Yolkaya bax</a>
         <div class="story" id="story" hidden>
             <img id="storyImg" alt="Story üçün şəkliniz">
-            <a class="btn" id="storyDownload" download="yolka.jpg">📥 Story üçün yüklə</a>
-            <button type="button" class="btn sec" id="storyShare" hidden>📤 Paylaş</button>
+            <div class="story-actions">
+                <a class="btn" id="storyDownload" download="yolka.jpg">📥 Story üçün yüklə</a>
+                <button type="button" class="btn sec" id="storyShare" hidden>📤 Paylaş</button>
+            </div>
         </div>
-        <div style="margin-top:14px"><a class="btn sec" href="{{ route('join', [], false) }}">Daha birini göndər</a></div>
+        <a class="again" href="{{ route('join', [], false) }}">↺ Daha bir şəkil göndər</a>
+        </div>
     @else
         <h1>Yeni il yolkası</h1>
         <p class="lead">Selfi çəkin — yolkada oyuncaq şar olaraq görünəcəksiniz.</p>
