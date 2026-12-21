@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Photo;
+use Illuminate\Http\JsonResponse;
+use Illuminate\View\View;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
+
+class TreeController extends Controller
+{
+    public function show(): View
+    {
+        $base = rtrim((string) (config('yolka.public_url') ?: url('/')), '/');
+        $joinUrl = $base.'/join';
+
+        return view('tree', [
+            'joinUrl' => $joinUrl,
+            'qr' => QrCode::format('svg')->size(220)->margin(1)->generate($joinUrl),
+        ]);
+    }
+
+    public function feed(): JsonResponse
+    {
+        $photos = Photo::query()
+            ->where('status', Photo::STATUS_APPROVED)
+            ->whereNotNull('slot')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Photo $photo): array => [
+                'id' => $photo->id,
+                'url' => $photo->url(),
+                'slot' => $photo->slot,
+                'size' => $photo->size,
+            ]);
+
+        return response()->json($photos);
+    }
+}
