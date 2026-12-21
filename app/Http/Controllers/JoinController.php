@@ -30,11 +30,6 @@ class JoinController extends Controller
             'consent.accepted' => 'Нужно согласие на обработку данных.',
         ]);
 
-        $sent = Photo::query()->where('ip', $request->ip())->count();
-        if ($sent >= (int) config('yolka.max_per_ip')) {
-            return back()->withErrors(['photo' => 'Вы уже отправили максимум фото.']);
-        }
-
         $path = 'photos/'.Str::uuid().'.jpg';
         $jpeg = $this->squareJpeg($request->file('photo')->getRealPath());
         if ($jpeg === null) {

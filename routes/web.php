@@ -12,7 +12,7 @@ Route::get('/tree', [TreeController::class, 'show'])->name('tree');
 Route::get('/tree/feed', [TreeController::class, 'feed'])->name('tree.feed');
 
 Route::get('/join', [JoinController::class, 'form'])->name('join');
-Route::post('/join', [JoinController::class, 'store'])->middleware('throttle:10,1')->name('join.store');
+Route::post('/join', [JoinController::class, 'store'])->name('join.store');
 
 Route::get('/admin/login', [AdminController::class, 'loginForm'])->name('admin.login');
 Route::post('/admin/login', [AdminController::class, 'login'])->middleware('throttle:10,1')->name('admin.login.submit');

@@ -52,9 +52,4 @@ return [
      * Оператор по-прежнему может убрать любое фото в /admin.
      */
     'auto_approve' => (bool) env('YOLKA_AUTO_APPROVE', false),
-
-    /*
-     * Максимум фото с одного IP-адреса на событие.
-     */
-    'max_per_ip' => 3,
 ];
