@@ -82,7 +82,9 @@
     async function snap(){
         const w=live.videoWidth, h=live.videoHeight, side=Math.min(w,h);
         const out=Math.min(900,side), c=document.createElement('canvas'); c.width=out; c.height=out;
-        c.getContext('2d').drawImage(live,(w-side)/2,(h-side)/2,side,side,0,0,out,out);
+        // Превью камеры зеркальное (как зеркало) — снимок сохраняем таким же, чтобы он не «переворачивался»
+        const ctx=c.getContext('2d'); ctx.translate(out,0); ctx.scale(-1,1);
+        ctx.drawImage(live,(w-side)/2,(h-side)/2,side,side,0,0,out,out);
         const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.88));
         stopCamera();
         original=new File([blob],'selfie.jpg',{type:'image/jpeg'}); resized=blob;
