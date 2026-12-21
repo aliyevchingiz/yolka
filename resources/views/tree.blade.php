@@ -34,11 +34,13 @@
     #ornaments>g{cursor:pointer}
     #ornaments>g>g{transition:transform .25s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:center}
     #ornaments>g.hover>g{transform:scale(1.18)}
-    .tip{position:fixed;left:0;top:0;z-index:7;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,-100%);transition:opacity .2s,visibility .2s}
+    .tip{position:fixed;left:0;top:0;z-index:7;width:max-content;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,-100%);transition:opacity .2s,visibility .2s}
     .tip.below{transform:translate(-50%,0)}
     .tip.on{opacity:1;visibility:visible}
     .tip-card{position:relative;display:flex;gap:1.4vh;align-items:center;max-width:min(46vh,30vw);padding:1.3vh 1.8vh;border-radius:2vh;background:rgba(16,27,61,.94);border:.25vh solid #ffd37a;box-shadow:0 1vh 4vh rgba(0,0,0,.45),0 0 3vh rgba(255,211,122,.25)}
     .tip.on .tip-card{animation:tipIn .3s cubic-bezier(.2,1.4,.4,1)}
+    /* Telefon və şaquli ekran: 30vw çox dardır, mətn sütuna çevrilir */
+    @media (max-aspect-ratio: 4/3){ .tip-card{max-width:min(46vh,86vw)} }
     @keyframes tipIn{from{transform:scale(.7) translateY(1vh);opacity:0}to{transform:none;opacity:1}}
     .tip-card::after{content:"";position:absolute;left:calc(50% + var(--arrow,0px));bottom:-1.1vh;width:1.8vh;height:1.8vh;background:inherit;border:inherit;border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
     .tip.below .tip-card::after{bottom:auto;top:-1.1vh;transform:translateX(-50%) rotate(225deg)}
@@ -53,6 +55,32 @@
     .sleigh.is3d{width:clamp(300px,30vw,660px);aspect-ratio:3/1;visibility:hidden}
     .fx3d{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:4;pointer-events:none}
     .gift.is3d svg{visibility:hidden}
+    /* Yeni qonağın şarı qatarla gəlir */
+    .cargo{position:fixed;left:0;top:0;z-index:5;border-radius:50%;background:#1c3f7a center/cover;border:.3vh solid #ffd37a;box-shadow:0 0 1.5vh rgba(255,211,122,.7);pointer-events:none}
+    #ornaments g.waiting{opacity:0}
+    #ornaments g.pop{animation:ballPop .6s ease-out both}
+    @keyframes ballPop{from{opacity:0}to{opacity:1}}
+    /* Siz buradasınız */
+    .mine-ring{animation:ringPulse 1.2s ease-in-out infinite}
+    @keyframes ringPulse{50%{opacity:.25}}
+    .me-pin{position:fixed;left:0;top:0;z-index:6;display:none;pointer-events:none;transform:translate(-50%,-100%);padding:.7vh 1.6vh;border-radius:2vh;background:#ffd37a;color:#1a1200;font-weight:800;font-size:2.2vh;white-space:nowrap;box-shadow:0 .6vh 2vh rgba(0,0,0,.4);animation:pinBob 1.2s ease-in-out infinite}
+    .me-pin::after{content:"";position:absolute;left:calc(50% + var(--arrow,0px));bottom:-.9vh;width:1.6vh;height:1.6vh;background:inherit;transform:translateX(-50%) rotate(45deg)}
+    .me-pin.on{display:block}
+    @keyframes pinBob{50%{margin-top:-1vh}}
+    /* 🏆 Qartopu ustaları */
+    .top3{margin-top:2vw}
+    .top3[hidden]{display:none}
+    .top3-title{font-size:1.1vw;letter-spacing:.12em;text-transform:uppercase;color:#b9c3e0;margin-bottom:.9vw}
+    .top3-list{display:flex;justify-content:center;gap:1.4vw}
+    .top3-item{position:relative;text-align:center;color:#ffd37a;font-weight:700;font-size:1.1vw}
+    .top3-item img{width:4.2vw;height:4.2vw;border-radius:50%;object-fit:cover;border:.25vw solid #ffd37a;display:block;margin:0 auto .4vw}
+    .top3-medal{position:absolute;top:-.7vw;left:-.5vw;font-size:1.7vw}
+    @media (max-aspect-ratio: 4/3){ .top3{margin-top:0} .top3-title{font-size:1.6vh;margin-bottom:1vh} .top3-list{gap:2vh} .top3-item{font-size:1.8vh} .top3-item img{width:6vh;height:6vh;border-width:.3vh} .top3-medal{font-size:2.6vh;top:-1vh;left:-.8vh} }
+    @media (max-width: 600px){ .top3{display:none!important} }
+    /* Poster (admin paneldən) */
+    .poster-view{position:fixed;inset:0;z-index:20;background:rgba(5,10,25,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh}
+    .poster-view img{max-height:84vh;max-width:92vw;border-radius:1vh;box-shadow:0 2vh 6vh rgba(0,0,0,.6)}
+    .poster-dl{background:#ffd37a;color:#1a1200;font-weight:800;padding:1.4vh 3vh;border-radius:2vh;text-decoration:none;font-size:2.4vh}
     .credit{position:fixed;right:1vh;bottom:6.2vh;z-index:3;font-size:1.1vh;color:rgba(255,255,255,.35);pointer-events:none}
     .sball{position:fixed;left:0;top:0;z-index:5;width:2.6vh;height:2.6vh;margin:-1.3vh 0 0 -1.3vh;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff,#e3eeff 55%,#a9c2e6);box-shadow:0 0 1.2vh rgba(255,255,255,.85)}
     .puff{position:fixed;left:0;top:0;z-index:5;width:1vh;height:1vh;border-radius:50%;background:#fff;pointer-events:none;box-shadow:0 0 .8vh #fff}
@@ -117,6 +145,10 @@
             <div class="count-label" id="countLabel">Yeni ilə qədər</div>
             <div class="count-time" id="countTime">—</div>
         </div>
+        <div class="top3" id="top3" hidden>
+            <div class="top3-title">🏆 Qartopu ustaları</div>
+            <div class="top3-list" id="top3List"></div>
+        </div>
     </div>
     <svg id="tree" viewBox="0 0 600 736" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -175,6 +207,7 @@
         <path d="M26 90 L26 100 M86 90 L86 100 M4 100 L112 100 Q126 100 126 88" fill="none" stroke="#ffd37a" stroke-width="3.6" stroke-linecap="round"/>
     </svg>
 </div>
+<div class="me-pin" id="mePin">📍 Siz buradasınız</div>
 <div class="credit">3D: WillowBoxArt · CC BY 4.0</div>
 <div class="cross" id="cross"></div>
 <div class="hand" id="hand" aria-hidden="true">
@@ -202,6 +235,7 @@
 (function(){
     // Слоты на ветках: 28 штук, рассчитаны по форме ёлки на картинке. Координаты берутся из config/yolka.php → slot_coords.
     const slots=@json(config('yolka.slot_coords'));
+    const myPhotoId=@json($myPhotoId);   // шар гостя, если он сам загрузил фото в этом браузере
 
     const NS='http://www.w3.org/2000/svg', layer=document.getElementById('ornaments'), shown=new Map();
 
@@ -277,11 +311,51 @@
         try{
             const list=await (await fetch('{{ route('tree.feed', [], false) }}',{cache:'no-store'})).json();
             for(const [id,e] of shown){ const p=list.find(x=>x.id===id); if(!p||p.slot+':'+p.size!==e.key){ if(tipFor===id) hideTip(); e.el.remove(); shown.delete(id);} else { e.p=p; } }
-            let added=0;
-            list.forEach(p=>{ if(!shown.has(p.id)){ const el=make(p); layer.appendChild(el); shown.set(p.id,{el,p,key:p.slot+':'+p.size}); added++; }});
-            if(added && feedLoaded && fx.celebrate) fx.celebrate();   // новый гость на ёлке — эльф и пряник прыгают
+            const added=[];
+            list.forEach(p=>{ if(!shown.has(p.id)){ const el=make(p); layer.appendChild(el); shown.set(p.id,{el,p,key:p.slot+':'+p.size}); added.push({p,el}); }});
+            // Новый гость: шар привозит поезд (без 3D — обычное падение сверху), эльф и пряник прыгают
+            if(added.length && feedLoaded){
+                if(fx.deliver) added.forEach(a=>{ a.el.classList.remove('orn'); a.el.classList.add('waiting'); fx.deliver(a.p,a.el); });
+                else if(fx.celebrate) fx.celebrate();
+            }
             feedLoaded=true;
+            renderTop3(); updateMine();
         }catch(e){}
+    }
+    // Шар, привезённый поездом, появляется на ветке
+    function ballArrived(el){
+        if(!el.isConnected) return;
+        el.classList.remove('waiting'); el.classList.add('pop');
+        const b=el.getBoundingClientRect(); confetti(b.left+b.width/2,b.top+b.height/2,Math.max(36,b.width));
+        if(fx.celebrate) fx.celebrate();
+        updateMine();
+    }
+    // «Siz buradasınız»: метка над шаром гостя (телефон после «Yolkaya bax»)
+    const mePin=document.getElementById('mePin');
+    function updateMine(){
+        if(!myPhotoId) return;
+        const e=shown.get(myPhotoId);
+        if(!e || e.el.classList.contains('waiting')){ mePin.classList.remove('on'); return; }
+        if(!e.el.querySelector('.mine-ring')){
+            const r=Number(e.el.dataset.r), ring=document.createElementNS(NS,'ellipse');
+            ring.setAttribute('class','mine-ring'); ring.setAttribute('rx',r*1.2); ring.setAttribute('ry',r*1.3);
+            ring.setAttribute('fill','none'); ring.setAttribute('stroke','#ffd37a'); ring.setAttribute('stroke-width',r*0.12);
+            e.el.insertBefore(ring,e.el.firstChild);
+        }
+        const b=e.el.getBoundingClientRect();
+        mePin.classList.add('on');
+        const cx=b.left+b.width/2, half=mePin.offsetWidth/2, x=Math.max(half+6,Math.min(innerWidth-half-6,cx));
+        mePin.style.left=x+'px'; mePin.style.top=(b.top-innerHeight*0.012)+'px';
+        mePin.style.setProperty('--arrow',(cx-x)+'px');
+    }
+    if(myPhotoId){ setInterval(updateMine,400); addEventListener('resize',updateMine); }
+    // 🏆 Qartopu ustaları: три шара с наибольшим числом подарков (по данным этого экрана)
+    let top3Sig='';
+    function renderTop3(){
+        const ids=[...shown.keys()].filter(id=>gifts[id]>0).sort((a,b)=>gifts[b]-gifts[a]||a-b).slice(0,3);
+        const sig=ids.map(id=>id+':'+gifts[id]).join(','); if(sig===top3Sig) return; top3Sig=sig;
+        document.getElementById('top3').hidden=!ids.length;
+        document.getElementById('top3List').innerHTML=ids.map((id,i)=>`<div class="top3-item"><span class="top3-medal">${['🥇','🥈','🥉'][i]}</span><img src="${shown.get(id).p.url}" alt="">🎁 ${gifts[id]}</div>`).join('');
     }
     // ===== Всплывающее пожелание над шаром (наведение курсора или касание) =====
     const tip=document.getElementById('tip'), tipImg=tip.querySelector('img'), tipTitle=tip.querySelector('.tip-title'), tipText=tip.querySelector('.tip-text');
@@ -352,7 +426,7 @@
         }
     }
     const GIFT_SVG='<svg viewBox="0 0 40 46"><g class="box"><rect x="4" y="18" width="32" height="26" rx="2" fill="#d62839"/><rect x="17" y="18" width="6" height="26" fill="#ffd37a"/></g><g class="lid"><rect x="2" y="11" width="36" height="9" rx="2" fill="#ff4054"/><rect x="17" y="11" width="6" height="9" fill="#ffd37a"/><ellipse cx="14" cy="8" rx="6" ry="3.6" transform="rotate(-20 14 8)" fill="none" stroke="#ffd37a" stroke-width="2.6"/><ellipse cx="26" cy="8" rx="6" ry="3.6" transform="rotate(20 26 8)" fill="none" stroke="#ffd37a" stroke-width="2.6"/></g></svg>';
-    async function dropGift(x0,y0,id){
+    async function dropGift(x0,y0,id,quiet){
         const e=shown.get(id); if(!e) return;
         const b=e.el.getBoundingClientRect(), size=Math.max(28,b.width*0.6);
         const tx=b.left+b.width*0.84-size/2, ty=b.top+b.height*0.86-size;
@@ -372,7 +446,8 @@
         gifts[id]=(gifts[id]||0)+1;
         try{ localStorage.setItem('yolka_gifts',JSON.stringify(gifts)); }catch(err){}
         addGiftMark(e.el,gifts[id],true);
-        showTip(id,'🎯 Dəydi! Şaxta babadan hədiyyə 🎁',6000);
+        renderTop3();
+        if(!quiet) showTip(id,'🎯 Dəydi! Şaxta babadan hədiyyə 🎁',6000);
         await gift.animate([{opacity:1},{opacity:0}],{duration:400,delay:300,fill:'forwards'}).finished;
         gift.remove();
     }
@@ -390,12 +465,13 @@
     // Доли от размеров блока саней: куда целятся снежки, зона попадания (сани без оленей), откуда сыплется след.
     // Для 3D-модели пересчитываются по проекции в initSleigh3d().
     const zone={aim:{x:.21,y:.45},hit:{l:0,r:.38,t:.08,b:.9},trail:{x:.03,y:.78}};
+    const finaleOn=()=>{ const f=performance.now()-finaleStart; return f>=0&&f<FINALE; };
     function santaPoint(time){
-        const s=sleighAt(time);
+        const s=finaleOn()?{x:sleighPose.x,y:sleighPose.y,sw:sleighPose.w,sh:sleighPose.h}:sleighAt(time);
         return {x:s.x+s.sw*zone.aim.x,y:s.y+s.sh*zone.aim.y};
     }
     function sleighBox(time){
-        const s=sleighAt(time);
+        const s=finaleOn()?{x:sleighPose.x,y:sleighPose.y,sw:sleighPose.w,sh:sleighPose.h}:sleighAt(time);
         return {l:s.x+s.sw*zone.hit.l,r:s.x+s.sw*zone.hit.r,t:s.y+s.sh*zone.hit.t,b:s.y+s.sh*zone.hit.b};
     }
     function trail(x,y){
@@ -406,21 +482,28 @@
     }
     let lastTrail=0;
     // Положение саней на этот кадр (с тряской при попадании) — по нему двигается и SVG, и 3D-модель
-    const sleighPose={x:0,y:0,w:0,h:0,rot:0};
+    const sleighPose={x:0,y:0,w:0,h:0,rot:0}, FINALE=10000;
+    let finaleStart=-1e9;   // 00:00 — большие сани пролетают через центр экрана
     (function fly(now){
         const s=sleighAt(Date.now());
         let dx=0, rot=s.tilt;
         if(Date.now()<shakeUntil){ dx=(Math.random()-.5)*14; rot+=(Math.random()-.5)*16; }
         Object.assign(sleighPose,{x:s.x+dx,y:s.y,w:s.sw,h:s.sh,rot});
+        const fin=performance.now()-finaleStart;
+        if(fin>=0 && fin<FINALE){
+            const q=fin/FINALE, bw=Math.min(innerWidth*0.7,innerHeight*1.6), bh=bw/3;
+            Object.assign(sleighPose,{x:-bw+(innerWidth+bw)*q,y:innerHeight*0.3-bh/2+Math.sin(q*Math.PI*4)*innerHeight*0.03,w:bw,h:bh,rot:-Math.cos(q*Math.PI*4)*3});
+        }
         sleigh.style.transform=`translate(${s.x+dx}px,${s.y}px) rotate(${rot}deg)`;
-        if(now-lastTrail>80 && s.x>-s.sw*0.9){ trail(s.x+s.sw*zone.trail.x,s.y+s.sh*zone.trail.y); lastTrail=now; }
+        const P=sleighPose;
+        if(now-lastTrail>80 && P.x>-P.w*0.9){ trail(P.x+P.w*zone.trail.x,P.y+P.h*zone.trail.y); lastTrail=now; }
         requestAnimationFrame(fly);
     })(0);
 
     // ===== 3D: WillowBoxArt «Stylized Christmas Pack» (CC BY 4.0) =====
     // Один прозрачный canvas поверх экрана; каждый объект рисуется своей камерой в свой прямоугольник.
     // Если WebGL/модуль недоступны — остаются SVG-сани и SVG-подарок, персонажей и поезда нет.
-    const fx={gift:null,celebrate:null,giftIcons:null};
+    const fx={gift:null,celebrate:null,giftIcons:null,hitPal:null,deliver:null,trainNow:null,finale:null};
     const treeSvg=document.getElementById('tree'), tickerEl=document.getElementById('ticker');
     async function init3d(){
         try{
@@ -488,7 +571,7 @@
                     }});
             }
 
-            // --- Yolkanın yanında: solda qardan adam, sağda elf və zəncəfil adam ---
+            // --- Yolkanın yanında: solda qardan adam, sağda elf və zəncəfil adam. Qartopu ilə vurmaq olar ---
             let partyUntil=0;
             const party=()=>performance.now()<partyUntil;
             function palView(objs,aspect,place){
@@ -501,31 +584,78 @@
                     return {x:place(tr,w),y:bottom-h,w,h};
                 }};
             }
+            // Экранный прямоугольник персонажа — для попадания снежком
+            function screenBox(obj,v){
+                const r=v.rect(); if(!r) return null;
+                v.camera.aspect=r.w/r.h; v.camera.updateProjectionMatrix(); v.camera.updateMatrixWorld(); obj.updateWorldMatrix(true,true);
+                const b=new T.Box3().setFromObject(obj); let l=1e9,rr=-1e9,t=1e9,bt=-1e9;
+                for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]){
+                    const p=new T.Vector3(x,y,z).project(v.camera), sx=r.x+(p.x+1)/2*r.w, sy=r.y+(1-p.y)/2*r.h;
+                    l=Math.min(l,sx); rr=Math.max(rr,sx); t=Math.min(t,sy); bt=Math.max(bt,sy);
+                }
+                const pad=(rr-l)*0.12; return {l:l+pad,r:rr-pad,t,b:bt};
+            }
+            // Шляпа снеговика — отдельная деталь (треугольники выше minY), чтобы она могла слететь
+            function splitTop(mesh,minY){
+                const g=mesh.geometry; if(!g.index) return [mesh,null];
+                const pos=g.attributes.position, idx=g.index.array, top=[], rest=[];
+                for(let i=0;i<idx.length;i+=3){
+                    const cy=(pos.getY(idx[i])+pos.getY(idx[i+1])+pos.getY(idx[i+2]))/3;
+                    (cy>minY?top:rest).push(idx[i],idx[i+1],idx[i+2]);
+                }
+                const mk=list=>{ const ng=g.clone(); ng.setIndex(list); return new T.Mesh(ng,mesh.material); };
+                const hat=mk(top); hat.geometry.computeBoundingBox();
+                const c=hat.geometry.boundingBox.getCenter(new T.Vector3()); hat.geometry.translate(-c.x,-c.y,-c.z); hat.position.copy(c);
+                return [mk(rest),hat];
+            }
+            const hitAt={snow:-1e9,elf:-1e9,ginger:-1e9}, targets=[];
             {
-                const snowman=part('snowman');
+                const snowman=new T.Group(), [body,hat]=splitTop(part('snowman'),1.42), hatBase=hat?hat.position.clone():null;
+                snowman.add(body); if(hat) snowman.add(hat);
                 const v=palView([snowman],1,(tr,w)=>Math.max(0,tr.left-w*0.55));
                 v.update=t=>{
+                    const k=(performance.now()-hitAt.snow)/1500, hit=k>=0&&k<1;
                     snowman.rotation.y=Math.sin(t*0.7)*0.35+(party()?t*9:0);
-                    snowman.rotation.z=Math.sin(t*1.5)*0.05;
+                    snowman.rotation.z=hit?Math.sin(k*Math.PI*6)*0.14*(1-k):Math.sin(t*1.5)*0.05;
+                    if(hat){
+                        if(hit){ hat.position.set(hatBase.x+Math.sin(k*Math.PI)*0.35,hatBase.y+Math.sin(k*Math.PI)*0.42,hatBase.z); hat.rotation.z=k*Math.PI*2; }
+                        else { hat.position.copy(hatBase); hat.rotation.z=0; }
+                    }
                 };
                 views.push(v);
+                targets.push({obj:snowman,view:v,hit(){ hitAt.snow=performance.now(); return 'Brrr! Şlyapam! 🎩'; }});
             }
             {
                 const elf=part('elf'), ginger=part('gingerbread');
                 elf.position.x=-0.5; ginger.position.x=0.55; ginger.rotation.y=-0.25; elf.rotation.y=0.3;
                 const v=palView([elf,ginger],1.5,(tr,w)=>Math.min(innerWidth-w,tr.right-w*0.45));
                 v.update=t=>{
-                    const p=party();
-                    elf.position.y=p?Math.abs(Math.sin(t*9))*0.5:Math.abs(Math.sin(t*3))*0.04;
+                    const now=performance.now(), p=party(), ke=(now-hitAt.elf)/1300, kg=(now-hitAt.ginger)/1700;
+                    if(ke>=0&&ke<1){ elf.position.y=Math.abs(Math.sin(ke*Math.PI*3))*0.35; elf.rotation.z=Math.sin(ke*Math.PI*8)*0.18; }
+                    else { elf.position.y=p?Math.abs(Math.sin(t*9))*0.5:Math.abs(Math.sin(t*3))*0.04; elf.rotation.z=0; }
                     elf.rotation.y=0.3+(p?t*12:Math.sin(t*0.9)*0.2);
-                    ginger.position.y=p?Math.abs(Math.sin(t*9+1.2))*0.4:0;
-                    ginger.rotation.z=Math.sin(t*(p?10:2.4))*0.12;
+                    if(kg>=0&&kg<1){   // пряник падает на спину и встаёт
+                        ginger.rotation.x=-1.45*(kg<0.2?kg/0.2:kg<0.65?1:1-(kg-0.65)/0.35); ginger.position.y=0; ginger.rotation.z=0;
+                    } else {
+                        ginger.rotation.x=0; ginger.position.y=p?Math.abs(Math.sin(t*9+1.2))*0.4:0;
+                        ginger.rotation.z=Math.sin(t*(p?10:2.4))*0.12;
+                    }
                 };
                 views.push(v);
+                targets.push({obj:elf,view:v,hit(){ hitAt.elf=performance.now(); return 'Hi-hi-hi! 😆'; }});
+                targets.push({obj:ginger,view:v,hit(){ hitAt.ginger=performance.now(); return 'Ay! 🍪'; }});
             }
-            fx.celebrate=()=>{ partyUntil=performance.now()+2400; };
+            fx.celebrate=()=>{ partyUntil=Math.max(partyUntil,performance.now()+2400); };
+            // Снежок долетел до (x,y): попал ли в персонажа? Возвращает реплику или null
+            fx.hitPal=(x,y)=>{
+                for(const tg of targets){
+                    const b=screenBox(tg.obj,tg.view);
+                    if(b && x>=b.l && x<=b.r && y>=b.t && y<=b.b) return {text:tg.hit(),y:b.t};
+                }
+                return null;
+            };
 
-            // --- Hədiyyə qatarı: hər 45 saniyədən bir sağdan sola keçir ---
+            // --- Hədiyyə qatarı: hər 45 saniyədən bir keçir; yeni qonağın şarını vaqonda gətirir ---
             {
                 const scene=stage(), train=new T.Group(); scene.add(train);
                 const engine=part('engine'), cart=part('cart'), cart2=cart.clone();
@@ -533,20 +663,52 @@
                 const wheels=[]; train.traverse(o=>{ if(o.name==='wheel') wheels.push(o); });
                 train.position.x=-0.53;
                 const aspect=5.2, camera=new T.PerspectiveCamera(12,aspect,0.1,100);
-                camera.position.set(0,0.45,3.1); camera.lookAt(0,0.16,0);
-                const EVERY=45000, PASS=14000, t0=performance.now()-(EVERY-8000);
-                const phase=()=>(performance.now()-t0)%EVERY;
+                camera.position.set(0,0.45,3.1); camera.lookAt(0,0.16,0); camera.updateMatrixWorld();
+                scene.updateMatrixWorld(true);
+                const cartFrac=[cart,cart2].map(c=>{ const v=c.getWorldPosition(new T.Vector3()); v.y+=0.27; const p=v.project(camera); return {x:(p.x+1)/2,y:(1-p.y)/2}; });
+                const EVERY=45000, PASS=14000, st={start:-1e9,next:performance.now()+8000,cargo:[],queue:[]};
+                const passing=()=>performance.now()-st.start<PASS;
+                function startPass(){
+                    const now=performance.now(); st.start=now; st.next=now+EVERY;
+                    st.cargo=st.queue.splice(0).map((c,i)=>{
+                        const d=document.createElement('div'); d.className='cargo'; d.style.backgroundImage=`url("${c.p.url}")`;
+                        document.body.appendChild(d); return {...c,d,slot:i};
+                    });
+                }
+                function unload(c,x,y,s){
+                    const b=c.el.getBoundingClientRect(), tx=b.left+b.width/2, ty=b.top+b.height*0.55;
+                    c.d.animate([
+                        {transform:`translate(${x-s/2}px,${y-s/2}px) scale(1)`},
+                        {transform:`translate(${(x+tx)/2-s/2}px,${Math.min(y,ty)-innerHeight*0.15-s/2}px) scale(1.3)`,offset:.5},
+                        {transform:`translate(${tx-s/2}px,${ty-s/2}px) scale(${Math.max(0.3,b.width/s)})`,opacity:.5}
+                    ],{duration:900,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>{ c.d.remove(); ballArrived(c.el); });
+                }
+                fx.trainNow=()=>{ if(passing()) st.next=Math.min(st.next,st.start+PASS); else st.next=performance.now(); };
+                fx.deliver=(p,el)=>{ st.queue.push({p,el}); fx.trainNow(); };
                 views.push({scene,camera,
                     rect(){
-                        const ph=phase(); if(ph>PASS) return null;
-                        const h=Math.max(64,innerHeight*0.13), w=h*aspect, q=ph/PASS;
+                        const now=performance.now();
+                        if(!passing() && now>=st.next) startPass();
+                        if(!passing()) return null;
+                        const h=Math.max(64,innerHeight*0.13), w=h*aspect, q=(now-st.start)/PASS;
                         return {x:innerWidth-(innerWidth+w)*q,y:floorY()-h*0.92,w,h};
                     },
-                    update(t){
+                    update(t,r){
                         wheels.forEach(wh=>{ wh.rotation.z=t*9; });
                         engine.position.y=Math.abs(Math.sin(t*14))*0.006;
+                        const late=(performance.now()-st.start)/PASS>0.92;
+                        st.cargo=st.cargo.filter(c=>{
+                            if(!c.el.isConnected){ c.d.remove(); return false; }
+                            const f=cartFrac[c.slot%2], s=r.h*0.4, x=r.x+f.x*r.w+(((c.slot>>1)%3)-1)*s*0.55, y=r.y+f.y*r.h-s*0.5;
+                            c.d.style.width=c.d.style.height=s+'px';
+                            c.d.style.transform=`translate(${x-s/2}px,${y-s/2}px)`;
+                            const b=c.el.getBoundingClientRect();
+                            if(late || x<=b.left+b.width/2){ unload(c,x,y,s); return false; }
+                            return true;
+                        });
                     }});
             }
+            fx.finale=()=>{ finaleStart=performance.now(); partyUntil=performance.now()+20000; fx.trainNow(); };
 
             // --- Düşən hədiyyə: 3D qutu SVG-nin yerinə, onun animasiyası ilə hərəkət edir ---
             const boxes=['gift1','gift2','gift3'].map(part);
@@ -589,7 +751,7 @@
                 renderer.setScissorTest(true);
                 for(const v of [...views]){
                     const r=v.rect(); if(!r||r.x>W||r.y>H||r.x+r.w<0||r.y+r.h<0) continue;
-                    v.update&&v.update(t);
+                    v.update&&v.update(t,r);
                     v.camera.aspect=r.w/r.h; v.camera.updateProjectionMatrix();
                     const sx=Math.max(0,r.x), sy=Math.max(0,H-r.y-r.h);
                     renderer.setViewport(r.x,H-r.y-r.h,r.w,r.h);
@@ -689,6 +851,8 @@
                 if(id!==null) dropGift(p.x,p.y+sleigh.offsetHeight*0.3,id);
                 return;
             }
+            const pal=q>0.25 && fx.hitPal ? fx.hitPal(x,y) : null;
+            if(pal){ ball.remove(); puff(x,y); say(pal.text,x,pal.y); return; }
             if(q<1){ requestAnimationFrame(step); return; }
             ball.remove(); puff(x,y);
             const s=santaPoint(Date.now());
@@ -696,7 +860,7 @@
         })(start);
     }
     document.addEventListener('click',ev=>{
-        if(ev.target.closest&&ev.target.closest('.fs-btn')) return;
+        if(ev.target.closest&&ev.target.closest('.fs-btn,.poster-view')) return;
         if(!isMouse(ev) && ballId(ev.target)!==null) return;   // касание шара — показать пожелание
         if(!isMouse(ev)) showAim(1500);
         screenThrow(ev.clientX,ev.clientY);
@@ -723,6 +887,46 @@
         return { start(ms){ until=Math.max(until,Date.now()+ms); if(!raf) raf=requestAnimationFrame(frame); } };
     })();
 
+    // ===== Poster: /tree?poster=1 — yolka bütün qonaqların şarları ilə, sosial şəbəkə üçün PNG =====
+    async function makePoster(){
+        const loadImg=src=>new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=src; });
+        const toData=async url=>{ const blob=await (await fetch(url)).blob(); return await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob); }); };
+        await Promise.all([...shown.values()].map(e=>wrapOnSphere(e.p.url)));
+        await new Promise(r=>setTimeout(r,300));
+        // Копия SVG ёлки: внешние картинки (ёлка, колпачки) встраиваются, иначе SVG-как-картинка их не покажет
+        const svg=treeSvg.cloneNode(true);
+        svg.setAttribute('width','1200'); svg.setAttribute('height','1472');
+        svg.querySelectorAll('.mine-ring').forEach(n=>n.remove());
+        svg.querySelectorAll('#ornaments > g').forEach(g=>{ g.removeAttribute('class'); });
+        const inlined=new Map();
+        for(const im of svg.querySelectorAll('image')){
+            const h=im.getAttribute('href'); if(!h||h.startsWith('data:')) continue;
+            if(!inlined.has(h)) inlined.set(h,await toData(h));
+            im.setAttribute('href',inlined.get(h));
+        }
+        const treeImg=await loadImg(URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'})));
+        const W=1600, H=2200, year=new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear();
+        const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const c=cv.getContext('2d');
+        const bg=c.createRadialGradient(W/2,H*0.3,50,W/2,H*0.3,H*0.9); bg.addColorStop(0,'#1b2f6b'); bg.addColorStop(1,'#0b1633');
+        c.fillStyle=bg; c.fillRect(0,0,W,H);
+        c.fillStyle='rgba(255,255,255,.7)'; for(let i=0;i<260;i++){ c.beginPath(); c.arc(Math.random()*W,Math.random()*H,1+Math.random()*2.5,0,7); c.fill(); }
+        try{ const logo=await loadImg('/images/safaroff-logo-white.svg'), lw=520, lh=logo.naturalWidth?lw*logo.naturalHeight/logo.naturalWidth:lw*0.12; c.drawImage(logo,(W-lw)/2,90,lw,lh); }catch(e){}
+        const font='system-ui,-apple-system,"Segoe UI",Arial,sans-serif';
+        c.textAlign='center'; c.fillStyle='#fff'; c.font=`800 96px ${font}`; c.fillText('Yeni iliniz mübarək!',W/2,300);
+        c.fillStyle='#ffd37a'; c.font=`700 52px ${font}`; c.fillText(`${year} · yolkada ${shown.size} qonaq 🎄`,W/2,380);
+        c.drawImage(treeImg,(W-1300)/2,440,1300,1300*736/600);
+        c.fillStyle='rgba(255,255,255,.4)'; c.font=`26px ${font}`; c.fillText('3D: WillowBoxArt · CC BY 4.0',W/2,H-40);
+        cv.toBlob(blob=>{
+            const url=URL.createObjectURL(blob), box=document.createElement('div'); box.className='poster-view';
+            box.innerHTML=`<img src="${url}" alt="Yolka posteri"><a class="poster-dl" href="${url}" download="yolka-${year}.png">📥 Posteri yüklə</a>`;
+            document.body.appendChild(box);
+        },'image/png');
+    }
+    if(new URLSearchParams(location.search).has('poster')) (async()=>{
+        for(let i=0;i<40 && !(feedLoaded && fx.giftIcons);i++) await new Promise(r=>setTimeout(r,250));
+        makePoster();
+    })();
+
     // ===== Обратный отсчёт до Нового года. Для проверки: /tree?newyear=15 — Новый год через 15 секунд =====
     (function(){
         const test=parseInt(new URLSearchParams(location.search).get('newyear'),10), now=new Date();
@@ -736,6 +940,9 @@
             label.textContent='Yeni iliniz mübarək!'; time.textContent='🎉 '+year;
             hny.textContent=`${year}\nYeni iliniz mübarək!`; hny.style.display='flex';
             fireworks.start(45000);
+            if(fx.finale) fx.finale();
+            // Hər şara Yeni il hədiyyəsi: böyük kirşədən bir-bir düşür
+            [...shown.keys()].forEach((id,i)=>setTimeout(()=>{ const p=santaPoint(Date.now()); dropGift(p.x,p.y,id,true); },2500+i*280));
             setTimeout(()=>{ hny.style.display='none'; },20000);
         }
         function step(){

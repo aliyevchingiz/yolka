@@ -19,6 +19,7 @@
     <strong>Operator: Yeni il yolkası</strong>
     <span>
         <a href="{{ route('tree', [], false) }}" target="_blank">Yolka ekranını aç</a> ·
+        <a href="{{ route('tree', ['poster' => 1], false) }}" target="_blank">🖼 Yolka posteri</a> ·
         <form method="post" action="{{ route('admin.logout', [], false) }}" style="display:inline">@csrf<button class="btn sec" style="padding:8px 14px">Çıxış</button></form>
     </span>
 </div>

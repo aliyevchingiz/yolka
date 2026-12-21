@@ -11,7 +11,11 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class TreeController extends Controller
 {
-    public function show(): View
+    /**
+     * Экран ёлки. Если гость сам загрузил фото в этом браузере (телефон → «Yolkaya bax»),
+     * передаём id его шара, чтобы подсветить его меткой «Siz buradasınız».
+     */
+    public function show(Request $request): View
     {
         $base = rtrim((string) (config('yolka.public_url') ?: url('/')), '/');
         $joinUrl = $base.'/join';
@@ -19,6 +23,7 @@ class TreeController extends Controller
         return view('tree', [
             'joinUrl' => $joinUrl,
             'qr' => QrCode::format('svg')->size(220)->margin(1)->generate($joinUrl),
+            'myPhotoId' => $request->session()->get(SnowballController::SESSION_KEY),
         ]);
     }
 

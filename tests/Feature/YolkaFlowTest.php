@@ -181,6 +181,18 @@ class YolkaFlowTest extends TestCase
         $this->getJson('/tree/feed')->assertJsonCount(1);
     }
 
+    public function test_tree_page_marks_only_the_uploaders_own_ball(): void
+    {
+        Storage::fake('public');
+        config(['yolka.auto_approve' => true]);
+
+        $this->get('/tree')->assertOk()->assertSee('const myPhotoId=null;', false);
+
+        $this->postJson('/join', ['photo' => UploadedFile::fake()->image('a.jpg'), 'consent' => '1'])->assertOk();
+
+        $this->get('/tree')->assertSee('const myPhotoId='.Photo::firstOrFail()->id.';', false);
+    }
+
     public function test_photos_go_to_configured_disk_and_use_its_url(): void
     {
         Storage::fake('public');
