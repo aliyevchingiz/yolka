@@ -32,8 +32,24 @@ class TreeController extends Controller
                 'url' => $photo->url(),
                 'slot' => $photo->slot,
                 'size' => $photo->size,
+                'wish' => $photo->wish,
             ]);
 
         return response()->json($photos);
+    }
+
+    /**
+     * Свежие пожелания гостей для бегущей строки на экране.
+     */
+    public function state(): JsonResponse
+    {
+        return response()->json([
+            'wishes' => Photo::query()
+                ->where('status', Photo::STATUS_APPROVED)
+                ->whereNotNull('wish')
+                ->latest('id')
+                ->limit(20)
+                ->pluck('wish'),
+        ]);
     }
 }

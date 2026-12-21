@@ -9,7 +9,7 @@ class ClearPhotos extends Command
 {
     protected $signature = 'yolka:clear';
 
-    protected $description = 'Удаляет все фото гостей (файлы и записи) после мероприятия';
+    protected $description = 'Tədbirdən sonra qonaqların bütün şəkillərini (fayl və qeydlər) silir';
 
     public function handle(): int
     {
@@ -20,7 +20,7 @@ class ClearPhotos extends Command
             $count++;
         });
 
-        $this->info("Удалено фото: {$count}");
+        $this->info("Silinən şəkil: {$count}");
 
         return self::SUCCESS;
     }

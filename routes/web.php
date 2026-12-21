@@ -10,6 +10,7 @@ Route::redirect('/', '/tree');
 
 Route::get('/tree', [TreeController::class, 'show'])->name('tree');
 Route::get('/tree/feed', [TreeController::class, 'feed'])->name('tree.feed');
+Route::get('/tree/state', [TreeController::class, 'state'])->name('tree.state');
 
 Route::get('/join', [JoinController::class, 'form'])->name('join');
 Route::post('/join', [JoinController::class, 'store'])->name('join.store');

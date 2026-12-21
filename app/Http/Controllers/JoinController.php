@@ -23,22 +23,27 @@ class JoinController extends Controller
         $request->validate([
             'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'consent' => ['accepted'],
+            'wish' => ['nullable', 'string', 'max:80'],
         ], [
-            'photo.required' => 'Сделайте фото.',
-            'photo.image' => 'Нужен файл-изображение.',
-            'consent.accepted' => 'Нужно согласие на обработку данных.',
+            'photo.required' => 'Şəkil çəkin və ya seçin.',
+            'photo.image' => 'Şəkil faylı lazımdır.',
+            'photo.mimes' => 'Yalnız JPG, PNG və ya WEBP şəkil.',
+            'photo.max' => 'Şəkil çox böyükdür (10 MB-a qədər).',
+            'consent.accepted' => 'Şəklin göstərilməsinə razılıq verin.',
+            'wish.max' => 'Təbrik 80 simvoldan uzun olmamalıdır.',
         ]);
 
         $path = 'photos/'.Str::uuid().'.jpg';
         $jpeg = $this->squareJpeg($request->file('photo')->getRealPath());
         if ($jpeg === null) {
-            return back()->withErrors(['photo' => 'Не удалось обработать фото. Попробуйте другое.']);
+            return back()->withErrors(['photo' => 'Şəkli emal etmək alınmadı. Başqa şəkil seçin.']);
         }
 
         Photo::disk()->put($path, $jpeg);
 
         $photo = Photo::create([
             'path' => $path,
+            'wish' => Str::of((string) $request->input('wish'))->squish()->toString() ?: null,
             'consented_at' => now(),
             'ip' => $request->ip(),
         ]);

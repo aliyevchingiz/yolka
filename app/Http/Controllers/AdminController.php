@@ -19,7 +19,7 @@ class AdminController extends Controller
         $password = (string) $request->input('password');
 
         if (! hash_equals((string) config('yolka.admin_password'), $password)) {
-            return back()->withErrors(['password' => 'Неверный пароль.']);
+            return back()->withErrors(['password' => 'Şifrə yanlışdır.']);
         }
 
         $request->session()->regenerate();

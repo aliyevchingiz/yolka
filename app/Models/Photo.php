@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['path', 'status', 'size', 'slot', 'consented_at', 'ip'])]
+#[Fillable(['path', 'status', 'size', 'wish', 'slot', 'consented_at', 'ip'])]
 class Photo extends Model
 {
     public const STATUS_PENDING = 'pending';

@@ -54,10 +54,39 @@ class YolkaFlowTest extends TestCase
         $this->withSession(['yolka_admin' => true]);
 
         config(['yolka.auto_approve' => true]);
-        $this->get('/admin')->assertOk()->assertDontSee('Ожидают проверки');
+        $this->get('/admin')->assertOk()->assertDontSee('Yoxlama gözləyənlər');
 
         config(['yolka.auto_approve' => false]);
-        $this->get('/admin')->assertOk()->assertSee('Ожидают проверки');
+        $this->get('/admin')->assertOk()->assertSee('Yoxlama gözləyənlər');
+    }
+
+    public function test_wish_is_saved_and_shown_in_ticker(): void
+    {
+        Storage::fake('public');
+        config(['yolka.auto_approve' => true]);
+
+        $this->postJson('/join', [
+            'photo' => UploadedFile::fake()->image('selfie.jpg'),
+            'consent' => '1',
+            'wish' => '  Yeni iliniz   mübarək!  ',
+        ])->assertOk();
+
+        $this->assertSame('Yeni iliniz mübarək!', Photo::firstOrFail()->wish);
+        $this->getJson('/tree/feed')->assertJsonPath('0.wish', 'Yeni iliniz mübarək!');
+        $this->getJson('/tree/state')->assertExactJson(['wishes' => ['Yeni iliniz mübarək!']]);
+    }
+
+    public function test_long_wish_is_rejected(): void
+    {
+        Storage::fake('public');
+
+        $this->postJson('/join', [
+            'photo' => UploadedFile::fake()->image('selfie.jpg'),
+            'consent' => '1',
+            'wish' => str_repeat('ə', 81),
+        ])->assertUnprocessable()->assertJsonValidationErrors(['wish']);
+
+        $this->assertSame(0, Photo::count());
     }
 
     public function test_admin_requires_login(): void
