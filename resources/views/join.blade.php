@@ -13,6 +13,20 @@
     .done{font-size:64px}
     #file,#gallery{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
     .hint{font-size:12px;color:#7f8bb0;margin-top:14px}
+    /* Редактор фото из галереи: кадрирование по кругу, масштаб, поворот */
+    .editor{position:fixed;inset:0;z-index:50;background:#0b1633;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+    .editor.open{display:flex}
+    .editor h2{margin:0;font-size:20px}
+    .ed-stage{position:relative;width:min(88vw,380px);height:min(88vw,380px);overflow:hidden;border-radius:14px;background:#000;touch-action:none;cursor:grab;user-select:none}
+    .ed-stage:active{cursor:grabbing}
+    .ed-stage canvas{width:100%;height:100%;display:block}
+    .ed-mask{position:absolute;inset:0;border-radius:50%;border:3px solid #ffd37a;box-shadow:0 0 0 999px rgba(11,22,51,.62);pointer-events:none}
+    .ed-tools,.ed-actions{display:flex;gap:12px;align-items:center;width:min(88vw,380px)}
+    .ed-tools input[type=range]{flex:1;accent-color:#ffd37a}
+    .ed-tools .btn{padding:10px 16px}
+    .ed-actions .btn{flex:1}
+    .ed-tip{font-size:13px;color:#b9c3e0;margin:0}
+    body.ed-lock{overflow:hidden}
 </style>
 @endpush
 @section('content')
@@ -33,6 +47,7 @@
             <input type="file" id="gallery" accept="image/*">
             <button type="button" class="btn" id="take">📸 Сфотографироваться</button>
             <div style="margin-top:10px"><button type="button" class="btn sec" id="pick">🖼 Выбрать из галереи</button></div>
+            <div style="margin-top:10px"><button type="button" class="btn sec" id="edit" style="display:none">✏️ Изменить фото</button></div>
             <div class="hint" id="status"></div>
 
             <label class="consent">
@@ -46,6 +61,21 @@
 
             <button type="submit" class="btn" id="send" disabled style="opacity:.5">Отправить на ёлку</button>
         </form>
+
+        <div class="editor" id="editor" role="dialog" aria-modal="true" aria-label="Редактор фото">
+            <h2>Настройте фото</h2>
+            <p class="ed-tip">Двигайте фото пальцем, увеличивайте двумя пальцами или ползунком</p>
+            <div class="ed-stage" id="edStage"><canvas id="edCanvas"></canvas><div class="ed-mask"></div></div>
+            <div class="ed-tools">
+                <span aria-hidden="true">🔍</span>
+                <input type="range" id="edZoom" min="1" max="4" step="0.01" value="1" aria-label="Масштаб">
+                <button type="button" class="btn sec" id="edRotate" aria-label="Повернуть">↻ 90°</button>
+            </div>
+            <div class="ed-actions">
+                <button type="button" class="btn sec" id="edCancel">Отмена</button>
+                <button type="button" class="btn" id="edDone">Готово</button>
+            </div>
+        </div>
         <div class="hint">Фото попадёт на экран после проверки оператором.</div>
     @endif
 </div>
@@ -75,7 +105,7 @@
         stopCamera();
         stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:1280}},audio:false});
         live.srcObject=stream; await live.play();
-        img.style.display='none'; ph.style.display='none'; live.style.display='block';
+        img.style.display='none'; ph.style.display='none'; live.style.display='block'; edit.style.display='none'; base=null;
         take.textContent='📸 Снять'; take.dataset.mode='snap'; send.disabled=true; send.style.opacity='.5';
         status.textContent='Наведите камеру на лицо и нажмите «Снять»';
     }
@@ -101,9 +131,8 @@
     };
     pick.onclick=()=>{ stopCamera(); take.dataset.mode=''; take.textContent='📸 Сфотографироваться'; sessionStorage.setItem('yolka_wait','1'); gallery.click(); };
 
-    // Уменьшаем фото до 900 px. Камеры Xiaomi дают файлы по 10-30 МБ, поэтому декодируем сразу в маленький размер.
-    async function shrink(f){
-        const max=900;
+    // Декодируем фото сразу в уменьшенном виде (не больше max px): камеры Xiaomi дают файлы по 10-30 МБ.
+    async function decode(f,max){
         if(window.createImageBitmap){
             try{
                 const probe=await createImageBitmap(f);           // узнаём размер
@@ -111,42 +140,139 @@
                 const w=Math.round(probe.width*k), h=Math.round(probe.height*k);
                 probe.close&&probe.close();
                 const bmp=await createImageBitmap(f,{resizeWidth:w,resizeHeight:h,resizeQuality:'medium'});
-                return await toBlob(bmp,w,h);
+                const c=draw2canvas(bmp,w,h); bmp.close&&bmp.close(); return c;
             }catch(e){}
         }
         const url=URL.createObjectURL(f);
         try{
             const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
             const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
-            return await toBlob(im,Math.round(im.naturalWidth*k),Math.round(im.naturalHeight*k));
+            return draw2canvas(im,Math.round(im.naturalWidth*k),Math.round(im.naturalHeight*k));
         }finally{URL.revokeObjectURL(url);}
     }
-    function toBlob(src,w,h){
+    function draw2canvas(src,w,h){
         const c=document.createElement('canvas'); c.width=w; c.height=h;
         c.getContext('2d').drawImage(src,0,0,w,h);
-        return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('toBlob')),'image/jpeg',0.85));
+        return c;
+    }
+    function jpeg(c){ return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('toBlob')),'image/jpeg',0.88)); }
+
+    function showResult(blob){
+        original=new File([blob],'selfie.jpg',{type:'image/jpeg'}); resized=blob;
+        if(img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+        img.dataset.url=URL.createObjectURL(blob);
+        img.onload=()=>{img.style.display='block'; ph.style.display='none';};
+        img.onerror=()=>{ph.textContent='Фото готово к отправке';};
+        img.src=img.dataset.url;
+        status.textContent='';
+        send.disabled=false; send.style.opacity='';
     }
 
+    // ===== Редактор: кадрирование по кругу (как шар на ёлке), масштаб, поворот =====
+    const editor=document.getElementById('editor'), stage=document.getElementById('edStage'), cv=document.getElementById('edCanvas');
+    const zoom=document.getElementById('edZoom'), edit=document.getElementById('edit');
+    let base=null, src=null, rotation=0, S=0, dpr=1, s=1, minS=1, maxS=1, ox=0, oy=0, saved=null;
+    // Сервер сохраняет 500×500: не даём увеличить так, чтобы вырезанный кусок был меньше 500 px (будет мыльно)
+    const MIN_CROP=500;
+
+    function buildRotated(){
+        const swap=rotation%180!==0, c=document.createElement('canvas');
+        c.width=swap?base.height:base.width; c.height=swap?base.width:base.height;
+        const ctx=c.getContext('2d'); ctx.translate(c.width/2,c.height/2); ctx.rotate(rotation*Math.PI/180);
+        ctx.drawImage(base,-base.width/2,-base.height/2);
+        src=c;
+    }
+    function layout(){
+        S=stage.clientWidth; dpr=window.devicePixelRatio||1;
+        cv.width=Math.round(S*dpr); cv.height=Math.round(S*dpr);
+    }
+    function limits(){
+        minS=S/Math.min(src.width,src.height);
+        maxS=Math.max(minS,Math.min(minS*4,S/MIN_CROP));
+        zoom.max=String(maxS/minS); zoom.disabled=maxS<=minS*1.01;
+    }
+    function fit(){
+        limits(); s=minS;
+        ox=(S-src.width*s)/2; oy=(S-src.height*s)/2; zoom.value=1;
+    }
+    function clamp(){
+        ox=Math.min(0,Math.max(S-src.width*s,ox));
+        oy=Math.min(0,Math.max(S-src.height*s,oy));
+    }
+    function render(){
+        const ctx=cv.getContext('2d');
+        ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle='#000'; ctx.fillRect(0,0,S,S);
+        ctx.imageSmoothingQuality='high';
+        ctx.drawImage(src,ox,oy,src.width*s,src.height*s);
+    }
+    function zoomAt(next,cx,cy){
+        next=Math.max(minS,Math.min(maxS,next));
+        ox=cx-(cx-ox)*next/s; oy=cy-(cy-oy)*next/s; s=next;
+        clamp(); zoom.value=s/minS; render();
+    }
+    // fresh — новое фото: по центру. Иначе продолжаем с прошлого кадра (кнопка «Изменить»).
+    function openEditor(fresh){
+        editor.classList.add('open'); document.body.classList.add('ed-lock');
+        const prevS=S, rel=prevS?{x:ox/prevS,y:oy/prevS,k:s/minS}:null;
+        buildRotated(); layout();
+        if(fresh||!rel){ fit(); }
+        else { limits(); s=Math.min(maxS,minS*rel.k); ox=rel.x*S; oy=rel.y*S; clamp(); zoom.value=s/minS; }
+        saved={rotation,ox,oy,s,S};
+        render();
+    }
+    function closeEditor(){ editor.classList.remove('open'); document.body.classList.remove('ed-lock'); }
+
+    const pts=new Map();
+    stage.addEventListener('pointerdown',e=>{ stage.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); });
+    stage.addEventListener('pointermove',e=>{
+        const prev=pts.get(e.pointerId); if(!prev) return;
+        const cur={x:e.clientX,y:e.clientY};
+        if(pts.size===1){
+            ox+=cur.x-prev.x; oy+=cur.y-prev.y; clamp(); render();
+        }else if(pts.size===2){
+            const other=[...pts].find(([id])=>id!==e.pointerId)[1], r=stage.getBoundingClientRect();
+            const before=Math.hypot(prev.x-other.x,prev.y-other.y), after=Math.hypot(cur.x-other.x,cur.y-other.y);
+            ox+=(cur.x-prev.x)/2; oy+=(cur.y-prev.y)/2;
+            if(before>0) zoomAt(s*after/before,(cur.x+other.x)/2-r.left,(cur.y+other.y)/2-r.top); else { clamp(); render(); }
+        }
+        pts.set(e.pointerId,cur);
+    });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(t=>stage.addEventListener(t,e=>pts.delete(e.pointerId)));
+    stage.addEventListener('wheel',e=>{ e.preventDefault(); const r=stage.getBoundingClientRect(); zoomAt(s*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top); },{passive:false});
+    zoom.addEventListener('input',()=>zoomAt(minS*parseFloat(zoom.value),S/2,S/2));
+    document.getElementById('edRotate').onclick=()=>{ rotation=(rotation+90)%360; buildRotated(); fit(); render(); };
+    window.addEventListener('resize',()=>{ if(editor.classList.contains('open')){ layout(); fit(); render(); } });
+    document.getElementById('edCancel').onclick=()=>{
+        closeEditor();
+        if(saved){ rotation=saved.rotation; ox=saved.ox; oy=saved.oy; s=saved.s; S=saved.S; buildRotated(); limits(); }
+        if(!resized){ img.style.display='none'; ph.style.display=''; ph.textContent='Здесь будет ваше фото'; edit.style.display='none'; }
+    };
+    document.getElementById('edDone').onclick=async()=>{
+        const side=S/s, out=Math.max(1,Math.min(900,Math.round(side))), c=document.createElement('canvas');
+        c.width=out; c.height=out;
+        const ctx=c.getContext('2d'); ctx.imageSmoothingQuality='high';
+        ctx.drawImage(src,-ox/s,-oy/s,side,side,0,0,out,out);
+        closeEditor();
+        try{ showResult(await jpeg(c)); edit.style.display=''; take.textContent='📸 Переснять'; }
+        catch(err){ status.textContent='Не удалось обработать фото. Попробуйте другое.'; }
+    };
+    edit.onclick=()=>{ if(base) openEditor(false); };
+
     const onPick=async(input)=>{
-        const f=input.files&&input.files[0]; if(!f) return;
+        const f=input.files&&input.files[0]; input.value=''; if(!f) return;
         sessionStorage.removeItem('yolka_wait'); status.style.color='';
-        original=f; resized=null; send.disabled=true;
-        status.textContent='';
+        original=null; resized=null; send.disabled=true; send.style.opacity='.5';
+        status.textContent='Открываю фото…';
         try{
-            resized=await shrink(f);
-            if(img.dataset.url) URL.revokeObjectURL(img.dataset.url);
-            img.dataset.url=URL.createObjectURL(resized);
-            img.onload=()=>{img.style.display='block'; ph.style.display='none';};
-            img.onerror=()=>{ph.textContent='Фото готово к отправке';};
-            img.src=img.dataset.url;
+            base=await decode(f,2000); rotation=0;
             status.textContent='';
-            send.disabled=false; send.style.opacity=''; take.textContent='📸 Переснять';
+            openEditor(true);
         }catch(err){
-            resized=null;
+            base=null; original=f;
             ph.textContent='Фото выбрано';
             status.textContent='Не удалось обработать фото ('+(err&&err.message?err.message:'ошибка')+'). Попробуйте «Выбрать из галереи».';
             // Отправить оригинал можно, если он небольшой (лимит сервера 2 МБ)
-            send.disabled=f.size>2*1024*1024;
+            send.disabled=f.size>2*1024*1024; if(!send.disabled) send.style.opacity='';
         }
     };
     file.onchange=()=>onPick(file);
