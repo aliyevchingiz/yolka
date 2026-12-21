@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -25,9 +26,21 @@ class Photo extends Model
         ];
     }
 
+    /**
+     * Диск, на котором лежат файлы фото.
+     */
+    public static function disk(): Filesystem
+    {
+        return Storage::disk(config('yolka.photos_disk'));
+    }
+
     public function url(): string
     {
-        return '/storage/'.$this->path;
+        if (config('yolka.photos_disk') === 'public') {
+            return '/storage/'.$this->path;
+        }
+
+        return static::disk()->url($this->path);
     }
 
     /**
@@ -96,7 +109,7 @@ class Photo extends Model
      */
     public function purge(): void
     {
-        Storage::disk('public')->delete($this->path);
+        static::disk()->delete($this->path);
         $this->delete();
     }
 }

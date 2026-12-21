@@ -7,7 +7,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class JoinController extends Controller
@@ -36,7 +35,7 @@ class JoinController extends Controller
             return back()->withErrors(['photo' => 'Не удалось обработать фото. Попробуйте другое.']);
         }
 
-        Storage::disk('public')->put($path, $jpeg);
+        Photo::disk()->put($path, $jpeg);
 
         $photo = Photo::create([
             'path' => $path,

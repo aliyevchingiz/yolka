@@ -99,4 +99,24 @@ class YolkaFlowTest extends TestCase
         $this->assertSame(Photo::STATUS_APPROVED, Photo::firstOrFail()->status);
         $this->getJson('/tree/feed')->assertJsonCount(1);
     }
+
+    public function test_photos_go_to_configured_disk_and_use_its_url(): void
+    {
+        Storage::fake('public');
+        Storage::fake('s3');
+        config(['yolka.photos_disk' => 's3', 'yolka.auto_approve' => true]);
+
+        $this->postJson('/join', [
+            'photo' => UploadedFile::fake()->image('selfie.jpg'),
+            'consent' => '1',
+        ])->assertOk();
+
+        $photo = Photo::firstOrFail();
+        Storage::disk('s3')->assertExists($photo->path);
+        Storage::disk('public')->assertMissing($photo->path);
+        $this->getJson('/tree/feed')->assertJsonPath('0.url', Storage::disk('s3')->url($photo->path));
+
+        $photo->purge();
+        Storage::disk('s3')->assertMissing($photo->path);
+    }
 }

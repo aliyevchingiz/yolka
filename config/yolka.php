@@ -12,6 +12,12 @@ return [
      */
     'public_url' => env('YOLKA_PUBLIC_URL'),
 
+    /*
+     * Диск для фото гостей. Локально — public (storage/app/public),
+     * на хостинге — s3 (Supabase Storage). Задаётся в .env: YOLKA_PHOTOS_DISK.
+     */
+    'photos_disk' => env('YOLKA_PHOTOS_DISK', 'public'),
+
     // Координаты мест для шаров в системе SVG 600×736 (по форме ёлки на картинке)
     'slot_coords' => [
         [296, 85],
