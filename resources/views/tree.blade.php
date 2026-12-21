@@ -24,6 +24,11 @@
     .snow{position:absolute;inset:0;pointer-events:none}
     .flake{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
     @keyframes fall{to{transform:translateY(105vh)}}
+    .fs-btn{position:fixed;right:2vw;bottom:2vw;width:clamp(44px,4vw,72px);height:clamp(44px,4vw,72px);display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;z-index:5;transition:background .2s,transform .2s}
+    .fs-btn:hover,.fs-btn:focus-visible{background:rgba(255,255,255,.28);transform:scale(1.08);outline:none}
+    .fs-btn svg{width:55%;height:55%}
+    .is-fullscreen .fs-btn{display:none}
+    .is-fullscreen{cursor:none}
 </style>
 @endpush
 @section('content')
@@ -47,6 +52,9 @@
         <g id="ornaments"></g>
     </svg>
 </div>
+<button type="button" class="fs-btn" id="fsBtn" title="На весь экран" aria-label="На весь экран" autofocus>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+</button>
 @endsection
 @push('scripts')
 <script>
@@ -131,6 +139,20 @@
         }catch(e){}
     }
     tick(); setInterval(tick,2000);
+
+    // Полный экран по кнопке: браузер разрешает его только после действия пользователя. Кнопка в фокусе — на пульте ТВ хватит OK.
+    const root=document.documentElement, fsBtn=document.getElementById('fsBtn');
+    const isFullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+    function enterFullscreen(){
+        if(isFullscreen()) return;
+        const request=root.requestFullscreen||root.webkitRequestFullscreen;
+        if(request){ try{ const r=request.call(root); if(r&&r.catch) r.catch(()=>{}); }catch(e){} }
+    }
+    function syncFullscreen(){ document.body.classList.toggle('is-fullscreen',isFullscreen()); }
+    fsBtn.addEventListener('click',enterFullscreen);
+    document.addEventListener('fullscreenchange',syncFullscreen);
+    document.addEventListener('webkitfullscreenchange',syncFullscreen);
+    if(!(root.requestFullscreen||root.webkitRequestFullscreen)) fsBtn.remove(); else fsBtn.focus();
 
     const snow=document.getElementById('snow');
     for(let i=0;i<40;i++){const f=document.createElement('div');f.className='flake';f.style.left=Math.random()*100+'%';f.style.animationDuration=(6+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*10)+'s';f.style.width=f.style.height=(3+Math.random()*5)+'px';snow.appendChild(f);}

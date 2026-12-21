@@ -24,10 +24,12 @@ RUN composer dump-autoload --optimize --no-dev \
 
 ENV PHP_CLI_SERVER_WORKERS=4
 
-# storage может быть подключённым томом (Railway) — создаём папки, ссылку и файл SQLite при запуске
+# storage может быть подключённым томом (Railway) — создаём папки, ссылку и файл SQLite при запуске;
+# скомпилированные шаблоны на томе переживают деплой, поэтому сбрасываем их
 CMD mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app/public \
     && php artisan storage:link --force \
     && if [ "$DB_CONNECTION" = "sqlite" ] && [ -n "$DB_DATABASE" ]; then touch "$DB_DATABASE"; fi \
+    && php artisan view:clear \
     && php artisan config:cache \
     && php artisan migrate --force \
     && php artisan serve --no-reload --host=0.0.0.0 --port="${PORT:-10000}"
