@@ -22,6 +22,7 @@
     </span>
 </div>
 <div id="live">
+@unless (config('yolka.auto_approve'))
 <h2>Ожидают проверки ({{ $pending->count() }})</h2>
 @if ($pending->isEmpty())<div class="empty">Новых фото нет. Страница обновляется сама.</div>@endif
 <div class="grid">
@@ -35,8 +36,10 @@
     </div>
 @endforeach
 </div>
+@endunless
 
 <h2>На ёлке ({{ $approved->whereNotNull('slot')->count() }} из {{ $slots }})</h2>
+@if ($approved->isEmpty())<div class="empty">Фото пока нет. Страница обновляется сама.</div>@endif
 <div class="grid">
 @foreach ($approved as $p)
     <div class="card" style="{{ $p->slot===null ? 'opacity:.45' : '' }}">

@@ -49,6 +49,17 @@ class YolkaFlowTest extends TestCase
         $this->assertSame(0, Photo::count());
     }
 
+    public function test_admin_hides_pending_section_when_auto_approve_is_on(): void
+    {
+        $this->withSession(['yolka_admin' => true]);
+
+        config(['yolka.auto_approve' => true]);
+        $this->get('/admin')->assertOk()->assertDontSee('Ожидают проверки');
+
+        config(['yolka.auto_approve' => false]);
+        $this->get('/admin')->assertOk()->assertSee('Ожидают проверки');
+    }
+
     public function test_admin_requires_login(): void
     {
         $this->get('/admin')->assertRedirect('/admin/login');
