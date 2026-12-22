@@ -40,14 +40,15 @@ class TreeController extends Controller
                 'slot' => $photo->slot,
                 'size' => $photo->size,
                 'wish' => $photo->wish,
+                'gifts' => $photo->gifts,
             ]);
 
         return response()->json($photos);
     }
 
     /**
-     * Свежие пожелания гостей для бегущей строки и снежки, брошенные после ?after=id.
-     * Без after снежки не отдаются — только id последнего, чтобы экран не проигрывал старые.
+     * Свежие пожелания гостей для бегущей строки и попадания снежков после ?after=id (кому упал подарок).
+     * Без after попадания не отдаются — только id последнего, чтобы экран не проигрывал старые.
      */
     public function state(Request $request): JsonResponse
     {

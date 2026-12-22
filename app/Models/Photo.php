@@ -28,6 +28,7 @@ class Photo extends Model
     {
         return [
             'consented_at' => 'datetime',
+            'gifts' => 'integer',
         ];
     }
 

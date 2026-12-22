@@ -302,6 +302,7 @@
                 <image href="/images/ball-cap.webp" x="${-214*k}" y="${-1164*k-0.115*r}" width="${450*k}" height="${412*k}"/>
             </g>`;
         wrapOnSphere(p.url).then(w=>{ g.querySelector('.face').setAttribute('href',w.url); if(w.color) g.querySelector('.base').setAttribute('fill',w.color); });
+        gifts[p.id]=p.gifts||0;
         if(gifts[p.id]) addGiftMark(g,gifts[p.id],false);
         return g;
     }
@@ -318,6 +319,11 @@
                 if(fx.deliver) added.forEach(a=>{ a.el.classList.remove('orn'); a.el.classList.add('waiting'); fx.deliver(a.p,a.el); });
                 else if(fx.celebrate) fx.celebrate();
             }
+            // Подарки, полученные с других экранов: обновить значок (если коробка сейчас не в полёте)
+            list.forEach(p=>{
+                const e=shown.get(p.id), n=p.gifts||0;
+                if(e && !giftFalling.has(p.id) && n!==(gifts[p.id]||0)){ gifts[p.id]=n; addGiftMark(e.el,n,false); }
+            });
             feedLoaded=true;
             renderTop3(); updateMine();
         }catch(e){}
@@ -391,16 +397,14 @@
     layer.addEventListener('pointerout',ev=>{ if(ev.pointerType!=='mouse') return; const id=ballId(ev.target); if(id!==null && ballId(ev.relatedTarget||document.body)!==id && tipFor===id) hideTip(); });
     layer.addEventListener('click',ev=>{ if(isMouse(ev)) return; const id=ballId(ev.target); if(id===null) return; if(tipFor===id){ hideTip(); } else { showTip(id,'',6000); } });
 
-    // ===== Şaxta baba və Qar qız: kirşə yolkanın üstündə daim dövrə vurur =====
-    // Qonaqlar telefondan qartopu atır; dəysə, atanın şarına hədiyyə düşür.
-    const gifts=(()=>{ try{
-        const raw=JSON.parse(localStorage.getItem('yolka_gifts')||'{}');
-        return raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
-    }catch(e){ return {}; } })();
+    // ===== Şaxta baba: kirşə yolkanın üstündə daim uçur, qartopu dəysə şara hədiyyə düşür =====
+    // Число подарков у шаров хранится на сервере (общее для ТВ и телефонов), приходит в /tree/feed.
+    const gifts={}, giftFalling=new Set();
     // Кол-во подарков у шара: маленькая коробка в правом нижнем углу шара (и цифра, если подарков больше одного)
     function addGiftMark(g,count,animate){
         const r=Number(g.dataset.r), inner=g.firstElementChild;
         let m=inner.querySelector('.giftmark');
+        if(!count){ if(m) m.remove(); return; }
         if(!m){ m=document.createElementNS(NS,'g'); m.setAttribute('class','giftmark'); inner.appendChild(m); }
         m.setAttribute('transform',`translate(${(r*0.68).toFixed(1)} ${(r*0.7).toFixed(1)}) scale(${(r*0.42/20).toFixed(3)})`);
         const icon=fx.giftIcons&&fx.giftIcons[Number(g.dataset.id)%fx.giftIcons.length];
@@ -426,8 +430,10 @@
         }
     }
     const GIFT_SVG='<svg viewBox="0 0 40 46"><g class="box"><rect x="4" y="18" width="32" height="26" rx="2" fill="#d62839"/><rect x="17" y="18" width="6" height="26" fill="#ffd37a"/></g><g class="lid"><rect x="2" y="11" width="36" height="9" rx="2" fill="#ff4054"/><rect x="17" y="11" width="6" height="9" fill="#ffd37a"/><ellipse cx="14" cy="8" rx="6" ry="3.6" transform="rotate(-20 14 8)" fill="none" stroke="#ffd37a" stroke-width="2.6"/><ellipse cx="26" cy="8" rx="6" ry="3.6" transform="rotate(20 26 8)" fill="none" stroke="#ffd37a" stroke-width="2.6"/></g></svg>';
-    async function dropGift(x0,y0,id,quiet){
+    // opts.count — сколько подарков у шара после этого (с сервера); без count — только анимация (Yeni il)
+    async function dropGift(x0,y0,id,opts={}){
         const e=shown.get(id); if(!e) return;
+        if(opts.count!=null) giftFalling.add(id);
         const b=e.el.getBoundingClientRect(), size=Math.max(28,b.width*0.6);
         const tx=b.left+b.width*0.84-size/2, ty=b.top+b.height*0.86-size;
         const gift=document.createElement('div'); gift.className='gift'; gift.style.width=size+'px'; gift.innerHTML=GIFT_SVG;
@@ -439,15 +445,15 @@
             {transform:`translate(${(sx+tx)/2}px,${sy+(ty-sy)*0.35}px) rotate(10deg) scale(.9)`,offset:.45},
             {transform:`translate(${tx}px,${ty}px) rotate(0deg) scale(1)`}
         ],{duration:1600,easing:'cubic-bezier(.45,0,.75,1)',fill:'forwards'}).finished;
-        if(!e.el.isConnected){ gift.remove(); return; }
+        if(!e.el.isConnected){ gift.remove(); giftFalling.delete(id); return; }
         // Hədiyyə açılır: qapaq uçur, konfetti, şarın küncündə kiçik qutu qalır
         gift.querySelector('.lid').animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate(14px,-26px) rotate(40deg)',opacity:0}],{duration:600,easing:'ease-out',fill:'forwards'});
         confetti(b.left+b.width*0.8,b.top+b.height*0.7,Math.max(36,b.width*1.2));
-        gifts[id]=(gifts[id]||0)+1;
-        try{ localStorage.setItem('yolka_gifts',JSON.stringify(gifts)); }catch(err){}
-        addGiftMark(e.el,gifts[id],true);
-        renderTop3();
-        if(!quiet) showTip(id,'🎯 Dəydi! Şaxta babadan hədiyyə 🎁',6000);
+        if(opts.count!=null){
+            gifts[id]=Math.max(gifts[id]||0,opts.count); giftFalling.delete(id);
+            addGiftMark(e.el,gifts[id],true); renderTop3();
+        }
+        if(!opts.quiet) showTip(id,'🎯 Dəydi! Şaxta babadan hədiyyə 🎁',6000);
         await gift.animate([{opacity:1},{opacity:0}],{duration:400,delay:300,fill:'forwards'}).finished;
         gift.remove();
     }
@@ -778,28 +784,23 @@
             p.animate([{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1},{transform:`translate(${x+Math.cos(a)*d}px,${y+Math.sin(a)*d}px) scale(.3)`,opacity:0}],{duration:600+Math.random()*400,easing:'ease-out'}).finished.then(()=>p.remove(),()=>p.remove());
         }
     }
-    // Qartopu: летит по дуге со шара гостя; ~70% — попадание
-    async function throwSnowball(photoId){
-        const e=shown.get(photoId);
-        let x0=innerWidth*0.6, y0=innerHeight;
-        if(e){ const b=e.el.getBoundingClientRect(); x0=b.left+b.width/2; y0=b.top+b.height/2; e.el.classList.add('hover'); setTimeout(()=>{ if(tipFor!==photoId) e.el.classList.remove('hover'); },350); }
-        const dur=1000, hit=Math.random()<0.7, aim=santaPoint(Date.now()+dur);
-        const miss=hit?{x:0,y:0}:{x:(Math.random()<.5?-1:1)*sleigh.offsetWidth*(0.45+Math.random()*0.2),y:-innerHeight*0.06};
-        const x1=aim.x+miss.x, y1=aim.y+miss.y, cxp=(x0+x1)/2, cyp=Math.min(y0,y1)-innerHeight*0.18;
-        const ball=document.createElement('div'); ball.className='sball'; document.body.appendChild(ball);
-        const frames=[]; for(let i=0;i<=16;i++){ const q=i/16, x=(1-q)*(1-q)*x0+2*(1-q)*q*cxp+q*q*x1, y=(1-q)*(1-q)*y0+2*(1-q)*q*cyp+q*q*y1; frames.push({transform:`translate(${x}px,${y}px) scale(${1-q*0.25})`}); }
-        await ball.animate(frames,{duration:dur,easing:'linear',fill:'forwards'}).finished;
-        if(hit){
-            ball.remove(); puff(x1,y1);
-            shakeUntil=Date.now()+650;
-            say('Ho-ho-ho! 🎁',x1,y1-innerHeight*0.03);
-            const from=santaPoint(Date.now());
-            if(e && e.el.isConnected) dropGift(from.x,from.y+sleigh.offsetHeight*0.3,photoId);
-        }else{
-            say(['Az qaldı! 😅','Yayındı! ❄️','Bir də at! 💪'][Math.floor(Math.random()*3)],x1,y1);
-            await ball.animate([{opacity:1},{transform:frames[frames.length-1].transform+' translateY(40px)',opacity:0}],{duration:500,fill:'forwards'}).finished;
-            ball.remove();
-        }
+    // Попадание отправляется на сервер: он решает, чей шар получит подарок (свой шар гостя или самый «бедный»),
+    // и сообщает об этом остальным экранам через /tree/state.
+    const csrfToken='{{ csrf_token() }}', ownHits=new Set();
+    async function sendHit(){
+        try{
+            const r=await fetch('{{ route('snowball', [], false) }}',{method:'POST',headers:{'Accept':'application/json','X-CSRF-TOKEN':csrfToken}});
+            if(!r.ok) return null;
+            const j=await r.json(); ownHits.add(j.id); return j;
+        }catch(e){ return null; }
+    }
+    // Кто-то на другом экране попал в Şaxta baba: здесь он тоже вздрагивает и роняет подарок на тот шар
+    function remoteGift(photoId){
+        if(!shown.has(photoId)) return;
+        const p=santaPoint(Date.now());
+        puff(p.x,p.y); shakeUntil=Date.now()+650;
+        say('Ho-ho-ho! 🎁',p.x,p.y-innerHeight*0.03);
+        dropGift(p.x,p.y+sleighPose.h*0.3,photoId,{count:(gifts[photoId]||0)+1});
     }
 
     // ===== Ekrandan atmaq: əlcək aşağıda, nişangah kursorla; dəyib-dəyməməsi nişandan asılıdır =====
@@ -824,12 +825,6 @@
         if(ev.target.closest&&ev.target.closest('.fs-btn')){ document.body.classList.remove('aiming'); return; }
         showAim(3000);
     });
-    // Кому подарок при броске с экрана: шар, у которого подарков меньше всего
-    function luckyBall(){
-        const ids=[...shown.keys()]; if(!ids.length) return null;
-        const min=Math.min(...ids.map(id=>gifts[id]||0)), pool=ids.filter(id=>(gifts[id]||0)===min);
-        return pool[Math.floor(Math.random()*pool.length)];
-    }
     function screenThrow(tx,ty){
         if(Date.now()<reloadUntil) return;
         reloadUntil=Date.now()+600;
@@ -847,8 +842,7 @@
             if(q>0.25 && x>=box.l && x<=box.r && y>=box.t && y<=box.b){
                 ball.remove(); puff(x,y); shakeUntil=Date.now()+650;
                 say('Ho-ho-ho! 🎁',x,y-innerHeight*0.03);
-                const id=luckyBall(), p=santaPoint(Date.now());
-                if(id!==null) dropGift(p.x,p.y+sleigh.offsetHeight*0.3,id);
+                sendHit().then(hit=>{ if(!hit) return; const p=santaPoint(Date.now()); dropGift(p.x,p.y+sleighPose.h*0.3,hit.photo_id,{count:hit.gifts}); });
                 return;
             }
             const pal=q>0.25 && fx.hitPal ? fx.hitPal(x,y) : null;
@@ -942,7 +936,7 @@
             fireworks.start(45000);
             if(fx.finale) fx.finale();
             // Hər şara Yeni il hədiyyəsi: böyük kirşədən bir-bir düşür
-            [...shown.keys()].forEach((id,i)=>setTimeout(()=>{ const p=santaPoint(Date.now()); dropGift(p.x,p.y,id,true); },2500+i*280));
+            [...shown.keys()].forEach((id,i)=>setTimeout(()=>{ const p=santaPoint(Date.now()); dropGift(p.x,p.y,id,{quiet:true}); },2500+i*280));
             setTimeout(()=>{ hny.style.display='none'; },20000);
         }
         function step(){
@@ -978,8 +972,8 @@
             const s=await (await fetch(url,{cache:'no-store'})).json();
             const w=JSON.stringify(s.wishes);
             if(w!==lastWishes){ lastWishes=w; setTicker(s.wishes); }
-            // При открытии экрана старые снежки не проигрываем
-            if(lastSnowball!==null){ s.snowballs.forEach((sb,i)=>setTimeout(()=>throwSnowball(sb.photo_id),i*280)); }
+            // Попадания с других экранов (свои уже показаны). При открытии экрана старые не проигрываем
+            if(lastSnowball!==null){ s.snowballs.filter(sb=>!ownHits.has(sb.id)).forEach((sb,i)=>setTimeout(()=>remoteGift(sb.photo_id),i*400)); }
             lastSnowball=Math.max(lastSnowball??0,s.last_snowball);
         }catch(e){}
     }

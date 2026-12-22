@@ -16,35 +16,45 @@ class SnowballController extends Controller
     public const SESSION_KEY = 'yolka_photo_id';
 
     /**
-     * Не чаще одного снежка за столько секунд с одного шара.
+     * Не чаще одного попадания раз в пару секунд с одного браузера.
      */
-    private const COOLDOWN_SECONDS = 3;
+    private const COOLDOWN_SECONDS = 2;
 
     /**
-     * Гость бросает снежок в Деда Мороза со своего шара.
+     * Снежок попал в Şaxta baba: подарок получает шар бросившего гостя,
+     * а если бросают с экрана без своего шара (ТВ) — шар с наименьшим числом подарков.
+     * Попадание записывается, чтобы все экраны показали, как подарок падает на этот шар.
      */
     public function store(Request $request): JsonResponse
     {
-        $photo = self::guestPhotoOnTree($request);
+        $photo = self::guestPhotoOnTree($request) ?? self::photoWithFewestGifts();
 
         if ($photo === null) {
-            return response()->json(['message' => 'Əvvəlcə şəkil göndərin — qartopunu şarınız atır.'], 422);
+            return response()->json(['message' => 'Yolkada hələ şar yoxdur.'], 422);
         }
 
-        $thrown = RateLimiter::attempt(
-            'snowball:'.$photo->id,
+        $snowball = RateLimiter::attempt(
+            'snowball:'.$request->session()->getId(),
             1,
-            fn (): Snowball => Snowball::create(['photo_id' => $photo->id]),
+            function () use ($photo): Snowball {
+                $photo->increment('gifts');
+
+                return Snowball::create(['photo_id' => $photo->id]);
+            },
             self::COOLDOWN_SECONDS,
         );
 
-        if ($thrown === false) {
+        if ($snowball === false) {
             return response()->json(['message' => 'Bir az gözləyin, yeni qartopu düzəldilir…'], 429);
         }
 
         Snowball::query()->where('created_at', '<', now()->subMinutes(10))->delete();
 
-        return response()->json(['ok' => true]);
+        return response()->json([
+            'id' => $snowball->id,
+            'photo_id' => $photo->id,
+            'gifts' => $photo->gifts,
+        ]);
     }
 
     /**
@@ -59,5 +69,16 @@ class SnowballController extends Controller
             ->where('status', Photo::STATUS_APPROVED)
             ->whereNotNull('slot')
             ->first();
+    }
+
+    /**
+     * Случайный шар среди тех, у кого меньше всего подарков.
+     */
+    private static function photoWithFewestGifts(): ?Photo
+    {
+        $onTree = Photo::query()->where('status', Photo::STATUS_APPROVED)->whereNotNull('slot');
+        $fewest = (clone $onTree)->min('gifts');
+
+        return $fewest === null ? null : $onTree->where('gifts', $fewest)->inRandomOrder()->first();
     }
 }
